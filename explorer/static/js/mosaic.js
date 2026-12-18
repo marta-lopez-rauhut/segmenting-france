@@ -165,14 +165,38 @@ export class MosaicViewer {
     let drag = null;
     viewport.addEventListener('pointerdown', (event) => {
       if (event.button !== 0 || !this.camera) return;
-      drag = { x: event.clientX, y: event.clientY };
+      const scroller =
+        event.pointerType === 'mouse' ? null : viewport.closest('.scroll-row');
+      drag = {
+        x: event.clientX,
+        y: event.clientY,
+        startX: event.clientX,
+        startY: event.clientY,
+        axis: null,
+        scrolls:
+          !!scroller &&
+          scroller.scrollWidth > scroller.clientWidth + 1 &&
+          getComputedStyle(viewport).touchAction.includes('pan-x')
+      };
       viewport.setPointerCapture(event.pointerId);
       viewport.classList.add('dragging');
     });
     viewport.addEventListener('pointermove', (event) => {
       if (!drag) return;
+      if (drag.scrolls && !drag.axis) {
+        const totalX = event.clientX - drag.startX,
+          totalY = event.clientY - drag.startY;
+        if (Math.abs(totalX) + Math.abs(totalY) < 8) return;
+        drag.axis =
+          Math.abs(totalX) > Math.abs(totalY) ? 'horizontal' : 'vertical';
+        drag.x = event.clientX;
+        drag.y = event.clientY;
+        if (drag.axis === 'horizontal') return;
+      }
+      if (drag.axis === 'horizontal') return;
       this.pan(event.clientX - drag.x, event.clientY - drag.y, panel);
-      drag = { x: event.clientX, y: event.clientY };
+      drag.x = event.clientX;
+      drag.y = event.clientY;
     });
     const end = () => {
       drag = null;
