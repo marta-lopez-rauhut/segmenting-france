@@ -1,10 +1,12 @@
 // Pure functions shared by the browser and the dependency-free tests.
 export const COLLECTIONS = ['Cassini', 'Etat-Major', 'SCAN50'];
+// Muted palette with staggered lightness, checked against simulated
+// deuteranopia and protanopia.
 export const CLASSES = [
-  { id: 1, name: 'Forest', color: [106, 191, 98] },
-  { id: 2, name: 'Buildings', color: [237, 107, 52] },
-  { id: 3, name: 'Hydrography', color: [64, 181, 199] },
-  { id: 4, name: 'Roads', color: [203, 117, 209] }
+  { id: 1, name: 'Forest', color: [63, 117, 86] },
+  { id: 2, name: 'Buildings', color: [184, 93, 51] },
+  { id: 3, name: 'Hydrography', color: [40, 88, 116] },
+  { id: 4, name: 'Roads', color: [176, 122, 148] }
 ];
 export const ANNOTATED_SHEETS = new Set([
   'Cambrai',
