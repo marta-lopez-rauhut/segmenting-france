@@ -29,19 +29,37 @@ export class TarSource {
   has(path) {
     return Object.prototype.hasOwnProperty.call(this.index.entries, path);
   }
+  // Viewers share a TarSource, so an archive member may be needed by more than
+  // one panel at a time. Retain it until every consumer has released it.
+  retain(path) {
+    let item = this.active.get(path);
+    if (!item) {
+      item = { controller: null, url: null, promise: null, refs: 0 };
+      this.active.set(path, item);
+    }
+    item.refs++;
+  }
   release(path) {
     const item = this.active.get(path);
     if (!item) return;
-    item.controller.abort();
+    item.refs--;
+    if (item.refs > 0) return;
+    item.controller?.abort();
     if (item.url) URL.revokeObjectURL(item.url);
     this.active.delete(path);
   }
   clear() {
     this.generation++;
-    for (const path of this.active.keys()) this.release(path);
+    for (const item of this.active.values()) {
+      item.controller?.abort();
+      if (item.url) URL.revokeObjectURL(item.url);
+    }
+    this.active.clear();
   }
   async url(path) {
-    if (this.active.has(path)) return this.active.get(path).promise;
+    const item = this.active.get(path);
+    if (!item) throw new Error(`File not retained: ${path}`);
+    if (item.promise) return item.promise;
     const entry = this.index.entries[path];
     if (!this.has(path) || !Array.isArray(entry) || entry.length !== 2)
       throw new Error(`File not indexed: ${path}`);
@@ -56,11 +74,14 @@ export class TarSource {
     )
       throw new Error('Invalid archive member offsets.');
     const generation = this.generation;
-    const item = { controller: new AbortController(), url: null };
+    item.controller = new AbortController();
     item.promise = (async () => {
       const response = await fetch(this.index.archive, {
         headers: { Range: `bytes=${offset}-${end}` },
         signal: item.controller.signal
+      }).catch((error) => {
+        if (error.name === 'AbortError') throw error;
+        throw new Error(`Could not download ${path}: ${error.message}`);
       });
       if (response.status !== 206) {
         // Cancel before consuming a server's accidental full-archive response.
@@ -92,11 +113,13 @@ export class TarSource {
       item.url = URL.createObjectURL(new Blob([bytes], { type }));
       return item.url;
     })();
-    this.active.set(path, item);
     try {
       return await item.promise;
     } catch (error) {
-      if (this.active.get(path) === item) this.active.delete(path);
+      if (this.active.get(path) === item) {
+        item.promise = null;
+        item.controller = null;
+      }
       throw error;
     }
   }

@@ -103,13 +103,9 @@ export class MosaicViewer {
   }
   clear() {
     clearTimeout(this.loadTimer);
-    this.assets.clear();
     this.queue = [];
-    for (const archive of new Set([
-      this.archive,
-      ...this.panels.map((panel) => panel.archive).filter(Boolean)
-    ]))
-      archive.clear();
+    for (const asset of this.assets.values()) asset.archive.release(asset.path);
+    this.assets.clear();
   }
   setCamera(camera) {
     if (!this.camera) return;
@@ -273,6 +269,7 @@ export class MosaicViewer {
           ids: null,
           colored: null
         };
+        asset.archive.retain(asset.path);
         this.assets.set(key, asset);
         this.queue.push(asset);
       }
