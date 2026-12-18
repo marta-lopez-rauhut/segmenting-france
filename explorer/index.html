@@ -1,135 +1,643 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="Explore FRAx4: historical maps of France, adapted modern maps, and land cover annotations across four centuries.">
-  <title>FRAx4 · Dataset explorer</title>
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
-  <link rel="stylesheet" href="styles.css?v=modules-48">
-  <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
-  <script src="https://unpkg.com/geotiff@2.1.3/dist-browser/geotiff.js"></script>
-  <script type="importmap">{"imports":{"./mosaic.js":"./mosaic.js?v=modules-48","./core.js":"./core.js?v=modules-48","./view-geometry.js":"./view-geometry.js?v=modules-48","./viewer-config.js":"./viewer-config.js?v=modules-48","./archive.js":"./archive.js?v=modules-48"}}</script>
-  <script type="module" src="app.js?v=modules-48"></script>
-</head>
-<body>
-  <a class="skip-link" href="#inspector">Skip to tile inspector</a>
-  <header class="site-header">
-    <div><a class="wordmark" href="https://marta-lopez-rauhut.github.io/segmenting-france/">FRA<span>×</span>4</a><span class="header-label">Dataset explorer</span></div>
-    <nav class="header-links" aria-label="Project links">
-      <a class="header-card" href="https://marta-lopez-rauhut.github.io/segmenting-france/" aria-label="Project website" title="Project website"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.5 2.5 15 0 18M12 3c-2.5 2.5-2.5 15 0 18"/></svg><span>Website</span></a>
-      <a class="header-card" href="https://huggingface.co/datasets/martalorau/FRAx4" aria-label="Hugging Face dataset" title="Hugging Face dataset"><span class="hf-mark" aria-hidden="true">🤗</span><span>Dataset</span></a>
-      <a class="header-card" href="https://github.com/Archiel19/FRAx4" aria-label="GitHub code" title="GitHub code"><svg class="github-mark" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.012 8.012 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg><span>GitHub</span></a>
-      <a class="header-card" href="https://arxiv.org/abs/2505.24824" aria-label="arXiv paper" title="arXiv paper"><img class="arxiv-mark" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAABGdBTUEAALGPC/xhBQAAACBjSFJNAAB6JgAAgIQAAPoAAACA6AAAdTAAAOpgAAA6mAAAF3CculE8AAACr1BMVEUAAACzICWzICSyrKazrKWzqaKzraazR0mzTE6zaGizBQiz49uzZmSzEBazHySzsam0ICmzICWzICWzICWzICWzICWzICWzICWzICWzICWzICWzICWzICWzICWzICWzICWzrKWzrKWzICWzICWzICWzICWzICWzrKWzrKWzrKWzrKWzICWzICWzICWzICWzICWzrKWzrKWzrKWzrKWzICWzICWzICWzICWzrKWzrKWzrKWzrKWzICWzICWzICWzrKWzrKWzrKWzrKWzICWzICWzICWzICWzrKWzrKWzrKWzICWzICWzICWzHySz4dWzrKWzrKWzrKWzICWzICWzHySzgX2zrqezrKWzrKWzICWzPD+zrKWzrKWzrKWzICWzHySzjYmzr6izraazT1CzLjKzMDSzQUOzrKWzrqezgH2zKi6zHySzICWzrKWzrKWzcW+zICWzICWzrKWzrKWzYWGzICWzrKWzUVKzICWzrKWzrKWznZezQkSzICWzICWzrKWzraazkY2zHiOzICWzICWzjYmzm5WzhIGzODuzAACzHySzHSKzOz6zrqazs6yzICWzICWzODuzrKWzrKWzrKWzICWzICWzODuzo5yzrKWzrKWzICWzICWzICWzGyCzr6ezrKWzrKWzICWzICWzrKWzrKWzrKWzrKWzICWzICWzICWzrKWzrKWzrKWzrKWzICWzICWzICWzrKWzrKWzrKWzrKWzrKWzICWzICWzICWzrKWzrKWzrKWzrKWzICWzICWzICWzrKWzrKWzrKWzICWzICWzrKWzrKWzrKWzrKWzrKWzrKWzrKWzrKWzrKWzrKWzrKWzrKWzrKWzrKWzICWzrKWzHySzkYyzrqezHiOzODuzJCmzqaOzISazraazpZ6zNTizkIuzi4ezraX///8A/VYjAAAA1HRSTlMAAAAAAAAAAAAAAAAAAAAAAAGA95kOB7X6kQ9W8fyaEQIBA3z9oRUllnUKDJz+qBgwxuwxGbquHD3SpQwt1CBL3cEeR+e7JFvm1mX0wSgEbO5HBYXFkfPyYaX++n0EHsH9lwtO8/NRJrr8/ttFGb7+3jpk/v6ecv6sK9j+/vVcQNf+8nUGSfD7dQMHivyVCmr2/vl3A0np28zvWS7V0joht+HJMR2vzCcLvygYp7IVc7QhFJ/9lQkSzhoRl/t2lu0UDY9XDSoLhvjgOwh89a4GB4L2i8A61lMAAAABYktHROQvYjspAAAAB3RJTUUH5wETDS455INCLAAAAgZJREFUOMt10/dfTXEYB/Dz6Ilst3lFueWmjDIysmdkF0Kyyd7Ze5WZcc2ErIhKISops6zs73Pda1zrH/EcoXPqe8+vn/fre57z+T5HURQwuHt4eoHi9AFvH2Fs6gu1nAJo1lz4+beAqkNc0BSAGhHY0ijMQa3+C8TgkNZttKJtOyFCw9r/FYgdOlKncC2Azl2EEF27/RGIEd2JevRE3Ri9erPw6cMCA/r2I+o/AFE/6MBBLCIHg6tpSBTR0HB9rophw1mMGDlqdDRRVEz1nMWYsX4sxsWOJ5owsWbOwjeOgXXSR1v85CmSnF8ydZpVCPun6TNm1pY2Wsdt1mwW1oQ5devJcsS58+YvUMXCRSC7Oly8hGjpZxZi2XKJQFyRSPRl5VcGYpVBBlYTkePbGvWItYGSd+C69arYsNEuNm2WDYG4ZauDyLbt+/YdO6X7Vb9BUjILx67dexpKe2i0d9/+HzYWKQcay3IwHDxkP/yT57AcOSq7Cjh2nIs+cfIXUeopyWVC2mn+vjNn08/xGecjaojKpbtwEVwvZbC4fKWagEx/zq9eA0DMyuZKc67rN65JrlGIvBtqP4g3b+VT4u07uqUtKBTmsKLK/hDvFt8jS4lJu/fepfc9H1T9OA8fxVPqY80YAE/KMjX9Y/nTZ/T8hWwz/4mXFa/o9RvnQMG3795/UKf4DUwCyzJ9eBcsAAAAJXRFWHRkYXRlOmNyZWF0ZQAyMDIzLTAxLTE5VDEzOjQ2OjU3KzAwOjAwqJ4w4AAAACV0RVh0ZGF0ZTptb2RpZnkAMjAyMy0wMS0xOVQxMzo0Njo1NyswMDowMNnDiFwAAABXelRYdFJhdyBwcm9maWxlIHR5cGUgaXB0YwAAeJzj8gwIcVYoKMpPy8xJ5VIAAyMLLmMLEyMTS5MUAxMgRIA0w2QDI7NUIMvY1MjEzMQcxAfLgEigSi4A6hcRdPJCNZUAAAAASUVORK5CYII=" alt="" aria-hidden="true"><span>Paper</span></a>
-    </nav>
-  </header>
-  <main>
-    <section class="intro">
-      <p class="eyebrow">Long-term change detection through historical maps</p>
-      <h1>Segmenting France Across Four Centuries</h1>
-      <p>Explore historical land cover across metropolitan France. Choose a location, inspect segmentation predictions, and compare historical map collections.</p>
-    </section>
-    <div id="global-status" class="notice" role="status" hidden></div>
-    <section class="workspace" aria-label="Dataset explorer">
-      <aside class="sidebar">
-        <div class="section-heading"><h2>Find a location</h2><button id="show-coverage" type="button">All coverage</button></div>
-        <div class="location-grid">
-          <div class="location-map">
-            <div id="map" aria-label="Map of dataset tile footprints"></div>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      name="description"
+      content="Explore FRAx4: historical maps of France, adapted modern maps, and land cover annotations across four centuries."
+    />
+    <title>FRAx4 · Dataset explorer</title>
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+      crossorigin=""
+    />
+    <link rel="stylesheet" href="static/css/styles.css?v=modules-51" />
+    <script
+      defer
+      src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+      integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+      crossorigin=""
+    ></script>
+    <script src="https://unpkg.com/geotiff@2.1.3/dist-browser/geotiff.js"></script>
+    <script type="importmap">
+      {
+        "imports": {
+          "./static/js/mosaic.js": "./static/js/mosaic.js?v=modules-51",
+          "./static/js/core.js": "./static/js/core.js?v=modules-51",
+          "./static/js/view-geometry.js": "./static/js/view-geometry.js?v=modules-51",
+          "./static/js/viewer-config.js": "./static/js/viewer-config.js?v=modules-51",
+          "./static/js/archive.js": "./static/js/archive.js?v=modules-51"
+        }
+      }
+    </script>
+    <script type="module" src="static/js/app.js?v=modules-51"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#inspector">Skip to tile inspector</a>
+    <header class="site-header">
+      <div>
+        <a
+          class="wordmark"
+          href="https://marta-lopez-rauhut.github.io/segmenting-france/"
+          >FRA<span>×</span>4</a
+        ><span class="header-label">Dataset explorer</span>
+      </div>
+      <nav class="header-links" aria-label="Project links">
+        <a
+          class="header-card"
+          href="https://marta-lopez-rauhut.github.io/segmenting-france/"
+          aria-label="Project website"
+          title="Project website"
+          ><svg
+            viewBox="0 0 24 24"
+            width="15"
+            height="15"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="12" r="9" />
+            <path
+              d="M3 12h18M12 3c2.5 2.5 2.5 15 0 18M12 3c-2.5 2.5-2.5 15 0 18"
+            /></svg
+          ><span>Website</span></a
+        >
+        <a
+          class="header-card"
+          href="https://huggingface.co/datasets/martalorau/FRAx4"
+          aria-label="Hugging Face dataset"
+          title="Hugging Face dataset"
+          ><span class="hf-mark" aria-hidden="true">🤗</span
+          ><span>Dataset</span></a
+        >
+        <a
+          class="header-card"
+          href="https://github.com/Archiel19/FRAx4"
+          aria-label="GitHub code"
+          title="GitHub code"
+          ><svg
+            class="github-mark"
+            viewBox="0 0 16 16"
+            width="16"
+            height="16"
+            fill="currentColor"
+            aria-hidden="true"
+          >
+            <path
+              d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.012 8.012 0 0 0 16 8c0-4.42-3.58-8-8-8z"
+            /></svg
+          ><span>GitHub</span></a
+        >
+        <a
+          class="header-card"
+          href="https://arxiv.org/abs/2505.24824"
+          aria-label="arXiv paper"
+          title="arXiv paper"
+          ><img
+            class="arxiv-mark"
+            src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAABGdBTUEAALGPC/xhBQAAACBjSFJNAAB6JgAAgIQAAPoAAACA6AAAdTAAAOpgAAA6mAAAF3CculE8AAACr1BMVEUAAACzICWzICSyrKazrKWzqaKzraazR0mzTE6zaGizBQiz49uzZmSzEBazHySzsam0ICmzICWzICWzICWzICWzICWzICWzICWzICWzICWzICWzICWzICWzICWzICWzICWzrKWzrKWzICWzICWzICWzICWzICWzrKWzrKWzrKWzrKWzICWzICWzICWzICWzICWzrKWzrKWzrKWzrKWzICWzICWzICWzICWzrKWzrKWzrKWzrKWzICWzICWzICWzrKWzrKWzrKWzrKWzICWzICWzICWzICWzrKWzrKWzrKWzICWzICWzICWzHySz4dWzrKWzrKWzrKWzICWzICWzHySzgX2zrqezrKWzrKWzICWzPD+zrKWzrKWzrKWzICWzHySzjYmzr6izraazT1CzLjKzMDSzQUOzrKWzrqezgH2zKi6zHySzICWzrKWzrKWzcW+zICWzICWzrKWzrKWzYWGzICWzrKWzUVKzICWzrKWzrKWznZezQkSzICWzICWzrKWzraazkY2zHiOzICWzICWzjYmzm5WzhIGzODuzAACzHySzHSKzOz6zrqazs6yzICWzICWzODuzrKWzrKWzrKWzICWzICWzODuzo5yzrKWzrKWzICWzICWzICWzGyCzr6ezrKWzrKWzICWzICWzrKWzrKWzrKWzrKWzICWzICWzICWzrKWzrKWzrKWzrKWzICWzICWzICWzrKWzrKWzrKWzrKWzrKWzICWzICWzICWzrKWzrKWzrKWzrKWzICWzICWzICWzrKWzrKWzrKWzICWzICWzrKWzrKWzrKWzrKWzrKWzrKWzrKWzrKWzrKWzrKWzrKWzrKWzrKWzrKWzICWzrKWzHySzkYyzrqezHiOzODuzJCmzqaOzISazraazpZ6zNTizkIuzi4ezraX///8A/VYjAAAA1HRSTlMAAAAAAAAAAAAAAAAAAAAAAAGA95kOB7X6kQ9W8fyaEQIBA3z9oRUllnUKDJz+qBgwxuwxGbquHD3SpQwt1CBL3cEeR+e7JFvm1mX0wSgEbO5HBYXFkfPyYaX++n0EHsH9lwtO8/NRJrr8/ttFGb7+3jpk/v6ecv6sK9j+/vVcQNf+8nUGSfD7dQMHivyVCmr2/vl3A0np28zvWS7V0joht+HJMR2vzCcLvygYp7IVc7QhFJ/9lQkSzhoRl/t2lu0UDY9XDSoLhvjgOwh89a4GB4L2i8A61lMAAAABYktHROQvYjspAAAAB3RJTUUH5wETDS455INCLAAAAgZJREFUOMt10/dfTXEYB/Dz6Ilst3lFueWmjDIysmdkF0Kyyd7Ze5WZcc2ErIhKISops6zs73Pda1zrH/EcoXPqe8+vn/fre57z+T5HURQwuHt4eoHi9AFvH2Fs6gu1nAJo1lz4+beAqkNc0BSAGhHY0ijMQa3+C8TgkNZttKJtOyFCw9r/FYgdOlKncC2Azl2EEF27/RGIEd2JevRE3Ri9erPw6cMCA/r2I+o/AFE/6MBBLCIHg6tpSBTR0HB9rophw1mMGDlqdDRRVEz1nMWYsX4sxsWOJ5owsWbOwjeOgXXSR1v85CmSnF8ydZpVCPun6TNm1pY2Wsdt1mwW1oQ5devJcsS58+YvUMXCRSC7Oly8hGjpZxZi2XKJQFyRSPRl5VcGYpVBBlYTkePbGvWItYGSd+C69arYsNEuNm2WDYG4ZauDyLbt+/YdO6X7Vb9BUjILx67dexpKe2i0d9/+HzYWKQcay3IwHDxkP/yT57AcOSq7Cjh2nIs+cfIXUeopyWVC2mn+vjNn08/xGecjaojKpbtwEVwvZbC4fKWagEx/zq9eA0DMyuZKc67rN65JrlGIvBtqP4g3b+VT4u07uqUtKBTmsKLK/hDvFt8jS4lJu/fepfc9H1T9OA8fxVPqY80YAE/KMjX9Y/nTZ/T8hWwz/4mXFa/o9RvnQMG3795/UKf4DUwCyzJ9eBcsAAAAJXRFWHRkYXRlOmNyZWF0ZQAyMDIzLTAxLTE5VDEzOjQ2OjU3KzAwOjAwqJ4w4AAAACV0RVh0ZGF0ZTptb2RpZnkAMjAyMy0wMS0xOVQxMzo0Njo1NyswMDowMNnDiFwAAABXelRYdFJhdyBwcm9maWxlIHR5cGUgaXB0YwAAeJzj8gwIcVYoKMpPy8xJ5VIAAyMLLmMLEyMTS5MUAxMgRIA0w2QDI7NUIMvY1MjEzMQcxAfLgEigSi4A6hcRdPJCNZUAAAAASUVORK5CYII="
+            alt=""
+            aria-hidden="true"
+          /><span>Paper</span></a
+        >
+      </nav>
+    </header>
+    <main>
+      <section class="intro">
+        <p class="eyebrow">
+          Long-term change detection through historical maps
+        </p>
+        <h1>Segmenting France Across Four Centuries</h1>
+        <p>
+          Explore historical land cover across metropolitan France. Choose a
+          location, inspect segmentation predictions, and compare historical map
+          collections.
+        </p>
+      </section>
+      <div id="global-status" class="notice" role="status" hidden></div>
+      <section class="workspace" aria-label="Dataset explorer">
+        <aside class="sidebar">
+          <div class="section-heading">
+            <h2>Find a location</h2>
+            <button id="show-coverage" type="button">All coverage</button>
           </div>
-          <div class="location-find">
-            <label for="search">Search sheet or tile</label>
-            <input id="search" type="search" placeholder="e.g. SaintMalo or Abbeville" autocomplete="off">
-            <label class="check"><input id="annotated-only" type="checkbox"> Manual segmentation available</label>
-            <p id="result-count" class="muted" role="status"></p>
-            <label for="tile-list" class="sr-only">Matching tiles</label>
-            <select id="tile-list" size="5" aria-describedby="result-count"></select>
-          </div>
-        </div>
-      </aside>
-      <section id="inspector" class="inspector" aria-labelledby="tile-title">
-        <div class="inspector-heading">
-          <div class="heading-tile"><div class="tile-eyebrow-row"><p class="eyebrow">Selected tile</p><div class="zoom-controls"><button id="zoom-in" type="button" aria-label="Zoom in">+</button><button id="reset-view" type="button">Fit</button><button id="zoom-out" type="button" aria-label="Zoom out">−</button></div></div><h2 id="tile-title">Loading…</h2></div>
-          <div class="heading-group">
-            <p class="eyebrow">Segmentation classes</p>
-            <div id="legend" class="legend" role="group" aria-label="Visible segmentation classes"></div>
-          </div>
-          <div class="heading-group">
-            <p class="eyebrow">Manual segmentation <span id="labels-availability" class="availability-note" hidden>Not available</span></p>
-            <div class="manual-controls">
-              <label class="check"><input id="show-labels" type="checkbox"> Show</label>
-              <label class="opacity-label" for="opacity">Opacity<input id="opacity" type="range" min="0" max="100" value="55" autocomplete="off"><output id="opacity-value">55%</output></label>
+          <div class="location-grid">
+            <div class="location-map">
+              <div id="map" aria-label="Map of dataset tile footprints"></div>
+            </div>
+            <div class="location-find">
+              <label for="search">Search sheet or tile</label>
+              <input
+                id="search"
+                type="search"
+                placeholder="e.g. SaintMalo or Abbeville"
+                autocomplete="off"
+              />
+              <label class="check"
+                ><input id="annotated-only" type="checkbox" /> Manual
+                segmentation available</label
+              >
+              <p id="result-count" class="muted" role="status"></p>
+              <label for="tile-list" class="sr-only">Matching tiles</label>
+              <select
+                id="tile-list"
+                size="5"
+                aria-describedby="result-count"
+              ></select>
             </div>
           </div>
-        </div>
-        <div class="inspector-tabs" role="tablist" aria-label="Comparison view">
-          <button id="pair-tab" role="tab" type="button" aria-selected="true" aria-controls="pair-view" tabindex="0">Segmentation predictions</button>
-          <button id="timeline-tab" role="tab" type="button" aria-selected="false" aria-controls="timeline-view" tabindex="-1">Regions across time</button>
-        </div>
-        <section id="pair-view" role="tabpanel" aria-labelledby="pair-tab">
-        <div class="collection-tabs" role="group" aria-label="Map collection">
-          <button data-collection="Cassini" type="button" aria-pressed="true"><strong>Cassini</strong><span>18th century</span></button>
-          <button data-collection="Etat-Major" type="button" aria-pressed="false"><strong>État-Major</strong><span>19th century</span></button>
-          <button data-collection="SCAN50" type="button" aria-pressed="false"><strong>SCAN50</strong><span>20th century</span></button>
-        </div>
-        <div class="prediction-grid">
-          <article class="image-panel input-panel" id="historical-panel"><div class="panel-heading"><h3>Historical map</h3><span class="input-tag">Input</span></div><div class="viewport" tabindex="0" role="group" aria-label="Historical map mosaic. Use plus or minus to zoom, arrow keys to pan, zero to fit."><div class="image-stage"><canvas id="historical-image" aria-hidden="true"></canvas><canvas id="historical-labels" aria-hidden="true"></canvas></div><p class="image-status" role="status"></p></div></article>
-          <article class="image-panel" id="prediction-A-panel"><div class="panel-heading"><h3 class="baseline-heading"><span class="baseline-title">Fully-Supervised</span><span class="baseline-note">Baseline A</span></h3></div><div class="viewport" tabindex="0" role="group" aria-label="Baseline A prediction"><div class="image-stage"><canvas id="prediction-A-image" aria-hidden="true"></canvas></div><p class="image-status" role="status"></p></div></article>
-          <article class="image-panel" id="prediction-B-panel"><div class="panel-heading"><h3 class="baseline-heading"><span class="baseline-title">Weakly-Supervised</span><span class="baseline-note">Baseline B</span></h3></div><div class="viewport" tabindex="0" role="group" aria-label="Baseline B prediction"><div class="image-stage"><canvas id="prediction-B-image" aria-hidden="true"></canvas></div><p class="image-status" role="status"></p></div></article>
-          <article class="image-panel" id="prediction-C_0-panel"><div class="panel-heading"><h3 class="baseline-heading"><span class="baseline-title">Translation + Segmentation 0</span><span class="baseline-note">Baseline C₀</span></h3></div><div class="viewport" tabindex="0" role="group" aria-label="Baseline C zero prediction"><div class="image-stage"><canvas id="prediction-C_0-image" aria-hidden="true"></canvas></div><p class="image-status" role="status"></p></div></article>
-          <article class="image-panel" id="prediction-C_1-panel"><div class="panel-heading"><h3 class="baseline-heading"><span class="baseline-title">Translation + Segmentation 1</span><span class="baseline-note">Baseline C₁</span></h3></div><div class="viewport" tabindex="0" role="group" aria-label="Baseline C one prediction"><div class="image-stage"><canvas id="prediction-C_1-image" aria-hidden="true"></canvas></div><p class="image-status" role="status"></p></div></article>
-          <article class="image-panel" id="prediction-C_2-panel"><div class="panel-heading"><h3 class="baseline-heading"><span class="baseline-title">Translation + Segmentation 2</span><span class="baseline-note">Baseline C₂</span></h3></div><div class="viewport" tabindex="0" role="group" aria-label="Baseline C two prediction"><div class="image-stage"><canvas id="prediction-C_2-image" aria-hidden="true"></canvas></div><p class="image-status" role="status"></p></div></article>
-        </div>
-        </section>
-        <section id="timeline-view" role="tabpanel" aria-labelledby="timeline-tab" hidden>
-          <div class="comparison four-comparison">
-            <article class="image-panel" id="timeline-cassini-panel">
-              <div class="panel-heading"><div><h3>Cassini</h3><p class="period-caption">18th century</p></div></div>
-              <div class="viewport" tabindex="0" role="group" aria-label="Cassini mosaic. Use plus or minus to zoom, arrow keys to pan, zero to fit.">
-                <div class="image-stage"><canvas id="timeline-cassini-image" aria-hidden="true"></canvas><canvas id="timeline-cassini-labels" aria-hidden="true"></canvas></div>
-                <p class="image-status" role="status"></p>
+        </aside>
+        <section id="inspector" class="inspector" aria-labelledby="tile-title">
+          <div class="inspector-heading">
+            <div class="heading-tile">
+              <div class="tile-eyebrow-row">
+                <p class="eyebrow">Selected tile</p>
+                <div class="zoom-controls">
+                  <button id="zoom-in" type="button" aria-label="Zoom in">
+                    +</button
+                  ><button id="reset-view" type="button">Fit</button
+                  ><button id="zoom-out" type="button" aria-label="Zoom out">
+                    −
+                  </button>
+                </div>
               </div>
-              
-            </article>
-            <article class="image-panel" id="timeline-etatmajor-panel">
-              <div class="panel-heading"><div><h3>État-Major</h3><p class="period-caption">19th century</p></div></div>
-              <div class="viewport" tabindex="0" role="group" aria-label="État-Major mosaic. Use plus or minus to zoom, arrow keys to pan, zero to fit.">
-                <div class="image-stage"><canvas id="timeline-etatmajor-image" aria-hidden="true"></canvas><canvas id="timeline-etatmajor-labels" aria-hidden="true"></canvas></div>
-                <p class="image-status" role="status"></p>
-              </div>
-              
-            </article>
-            <article class="image-panel" id="timeline-scan50-panel">
-              <div class="panel-heading"><div><h3>SCAN50</h3><p class="period-caption">20th century</p></div></div>
-              <div class="viewport" tabindex="0" role="group" aria-label="SCAN50 mosaic. Use plus or minus to zoom, arrow keys to pan, zero to fit.">
-                <div class="image-stage"><canvas id="timeline-scan50-image" aria-hidden="true"></canvas><canvas id="timeline-scan50-labels" aria-hidden="true"></canvas></div>
-                <p class="image-status" role="status"></p>
-              </div>
-              
-            </article>
-            <article class="image-panel" id="timeline-modern-panel">
-              <div class="panel-heading"><div><h3>Modern</h3><p class="period-caption">Plan IGN 2019</p></div></div>
-              <div class="viewport" tabindex="0" role="group" aria-label="Modern mosaic. Use plus or minus to zoom, arrow keys to pan, zero to fit.">
-                <div class="image-stage"><canvas id="timeline-modern-image" aria-hidden="true"></canvas><canvas id="timeline-modern-labels" aria-hidden="true"></canvas></div>
-                <p class="image-status" role="status"></p>
-              </div>
-              
-            </article>
-          </div>
-          <section class="timeline-prediction-section" aria-labelledby="timeline-predictions-title">
-            <h3 id="timeline-predictions-title">Segmentation predictions</h3>
-            <div class="timeline-prediction-row">
-              <article class="image-panel" id="timeline-prediction-cassini-panel"><div class="panel-heading"><h3>Cassini</h3><label>Baseline <select id="timeline-baseline-cassini" aria-label="Cassini prediction baseline"></select></label></div><div class="viewport" tabindex="0" role="group" aria-label="Cassini model prediction"><div class="image-stage"><canvas id="timeline-prediction-cassini-image" aria-hidden="true"></canvas></div><p class="image-status" role="status"></p></div></article>
-              <article class="image-panel" id="timeline-prediction-etatmajor-panel"><div class="panel-heading"><h3>État-Major</h3><label>Baseline <select id="timeline-baseline-etatmajor" aria-label="État-Major prediction baseline"></select></label></div><div class="viewport" tabindex="0" role="group" aria-label="État-Major model prediction"><div class="image-stage"><canvas id="timeline-prediction-etatmajor-image" aria-hidden="true"></canvas></div><p class="image-status" role="status"></p></div></article>
-              <article class="image-panel" id="timeline-prediction-scan50-panel"><div class="panel-heading"><h3>SCAN50</h3><label>Baseline <select id="timeline-baseline-scan50" aria-label="SCAN50 prediction baseline"></select></label></div><div class="viewport" tabindex="0" role="group" aria-label="SCAN50 model prediction"><div class="image-stage"><canvas id="timeline-prediction-scan50-image" aria-hidden="true"></canvas></div><p class="image-status" role="status"></p></div></article>
-              <article class="image-panel" id="timeline-prediction-modern-panel"><div class="panel-heading"><h3>Modern</h3></div><div class="viewport" tabindex="0" role="group" aria-label="SCAN50 modern reference labels"><div class="image-stage"><canvas id="timeline-prediction-modern-image" aria-hidden="true"></canvas><canvas id="timeline-prediction-modern-labels" aria-hidden="true"></canvas></div><p class="image-status" role="status"></p></div></article>
+              <h2 id="tile-title">Loading…</h2>
             </div>
+            <div class="heading-group">
+              <p class="eyebrow">Segmentation classes</p>
+              <div
+                id="legend"
+                class="legend"
+                role="group"
+                aria-label="Visible segmentation classes"
+              ></div>
+            </div>
+            <div class="heading-group">
+              <p class="eyebrow">
+                Manual segmentation
+                <span id="labels-availability" class="availability-note" hidden
+                  >Not available</span
+                >
+              </p>
+              <div class="manual-controls">
+                <label class="check"
+                  ><input id="show-labels" type="checkbox" /> Show</label
+                >
+                <label class="opacity-label" for="opacity"
+                  >Opacity<input
+                    id="opacity"
+                    type="range"
+                    min="0"
+                    max="100"
+                    value="55"
+                    autocomplete="off"
+                  /><output id="opacity-value">55%</output></label
+                >
+              </div>
+            </div>
+          </div>
+          <div
+            class="inspector-tabs"
+            role="tablist"
+            aria-label="Comparison view"
+          >
+            <button
+              id="pair-tab"
+              role="tab"
+              type="button"
+              aria-selected="true"
+              aria-controls="pair-view"
+              tabindex="0"
+            >
+              Segmentation predictions
+            </button>
+            <button
+              id="timeline-tab"
+              role="tab"
+              type="button"
+              aria-selected="false"
+              aria-controls="timeline-view"
+              tabindex="-1"
+            >
+              Regions across time
+            </button>
+          </div>
+          <section id="pair-view" role="tabpanel" aria-labelledby="pair-tab">
+            <div
+              class="collection-tabs"
+              role="group"
+              aria-label="Map collection"
+            >
+              <button
+                data-collection="Cassini"
+                type="button"
+                aria-pressed="true"
+              >
+                <strong>Cassini</strong><span>18th century</span>
+              </button>
+              <button
+                data-collection="Etat-Major"
+                type="button"
+                aria-pressed="false"
+              >
+                <strong>État-Major</strong><span>19th century</span>
+              </button>
+              <button
+                data-collection="SCAN50"
+                type="button"
+                aria-pressed="false"
+              >
+                <strong>SCAN50</strong><span>20th century</span>
+              </button>
+            </div>
+            <div class="prediction-grid">
+              <article class="image-panel input-panel" id="historical-panel">
+                <div class="panel-heading">
+                  <h3>Historical map</h3>
+                  <span class="input-tag">Input</span>
+                </div>
+                <div
+                  class="viewport"
+                  tabindex="0"
+                  role="group"
+                  aria-label="Historical map mosaic. Use plus or minus to zoom, arrow keys to pan, zero to fit."
+                >
+                  <div class="image-stage">
+                    <canvas id="historical-image" aria-hidden="true"></canvas
+                    ><canvas id="historical-labels" aria-hidden="true"></canvas>
+                  </div>
+                  <p class="image-status" role="status"></p>
+                </div>
+              </article>
+              <div class="prediction-row scroll-row">
+                <article class="image-panel" id="prediction-A-panel">
+                  <div class="panel-heading">
+                    <h3 class="baseline-heading">
+                      <span class="baseline-title">Fully-Supervised</span
+                      ><span class="baseline-note">Baseline A</span>
+                    </h3>
+                  </div>
+                  <div
+                    class="viewport"
+                    tabindex="0"
+                    role="group"
+                    aria-label="Baseline A prediction"
+                  >
+                    <div class="image-stage">
+                      <canvas
+                        id="prediction-A-image"
+                        aria-hidden="true"
+                      ></canvas>
+                    </div>
+                    <p class="image-status" role="status"></p>
+                  </div>
+                </article>
+                <article class="image-panel" id="prediction-B-panel">
+                  <div class="panel-heading">
+                    <h3 class="baseline-heading">
+                      <span class="baseline-title">Weakly-Supervised</span
+                      ><span class="baseline-note">Baseline B</span>
+                    </h3>
+                  </div>
+                  <div
+                    class="viewport"
+                    tabindex="0"
+                    role="group"
+                    aria-label="Baseline B prediction"
+                  >
+                    <div class="image-stage">
+                      <canvas
+                        id="prediction-B-image"
+                        aria-hidden="true"
+                      ></canvas>
+                    </div>
+                    <p class="image-status" role="status"></p>
+                  </div>
+                </article>
+                <article class="image-panel" id="prediction-C_0-panel">
+                  <div class="panel-heading">
+                    <h3 class="baseline-heading">
+                      <span class="baseline-title"
+                        >Translation + Segmentation 0</span
+                      ><span class="baseline-note">Baseline C₀</span>
+                    </h3>
+                  </div>
+                  <div
+                    class="viewport"
+                    tabindex="0"
+                    role="group"
+                    aria-label="Baseline C zero prediction"
+                  >
+                    <div class="image-stage">
+                      <canvas
+                        id="prediction-C_0-image"
+                        aria-hidden="true"
+                      ></canvas>
+                    </div>
+                    <p class="image-status" role="status"></p>
+                  </div>
+                </article>
+                <article class="image-panel" id="prediction-C_1-panel">
+                  <div class="panel-heading">
+                    <h3 class="baseline-heading">
+                      <span class="baseline-title"
+                        >Translation + Segmentation 1</span
+                      ><span class="baseline-note">Baseline C₁</span>
+                    </h3>
+                  </div>
+                  <div
+                    class="viewport"
+                    tabindex="0"
+                    role="group"
+                    aria-label="Baseline C one prediction"
+                  >
+                    <div class="image-stage">
+                      <canvas
+                        id="prediction-C_1-image"
+                        aria-hidden="true"
+                      ></canvas>
+                    </div>
+                    <p class="image-status" role="status"></p>
+                  </div>
+                </article>
+                <article class="image-panel" id="prediction-C_2-panel">
+                  <div class="panel-heading">
+                    <h3 class="baseline-heading">
+                      <span class="baseline-title"
+                        >Translation + Segmentation 2</span
+                      ><span class="baseline-note">Baseline C₂</span>
+                    </h3>
+                  </div>
+                  <div
+                    class="viewport"
+                    tabindex="0"
+                    role="group"
+                    aria-label="Baseline C two prediction"
+                  >
+                    <div class="image-stage">
+                      <canvas
+                        id="prediction-C_2-image"
+                        aria-hidden="true"
+                      ></canvas>
+                    </div>
+                    <p class="image-status" role="status"></p>
+                  </div>
+                </article>
+              </div>
+            </div>
+          </section>
+          <section
+            id="timeline-view"
+            role="tabpanel"
+            aria-labelledby="timeline-tab"
+            hidden
+          >
+            <div class="comparison four-comparison scroll-row">
+              <article class="image-panel" id="timeline-cassini-panel">
+                <div class="panel-heading">
+                  <div>
+                    <h3>Cassini</h3>
+                    <p class="period-caption">18th century</p>
+                  </div>
+                </div>
+                <div
+                  class="viewport"
+                  tabindex="0"
+                  role="group"
+                  aria-label="Cassini mosaic. Use plus or minus to zoom, arrow keys to pan, zero to fit."
+                >
+                  <div class="image-stage">
+                    <canvas
+                      id="timeline-cassini-image"
+                      aria-hidden="true"
+                    ></canvas
+                    ><canvas
+                      id="timeline-cassini-labels"
+                      aria-hidden="true"
+                    ></canvas>
+                  </div>
+                  <p class="image-status" role="status"></p>
+                </div>
+              </article>
+              <article class="image-panel" id="timeline-etatmajor-panel">
+                <div class="panel-heading">
+                  <div>
+                    <h3>État-Major</h3>
+                    <p class="period-caption">19th century</p>
+                  </div>
+                </div>
+                <div
+                  class="viewport"
+                  tabindex="0"
+                  role="group"
+                  aria-label="État-Major mosaic. Use plus or minus to zoom, arrow keys to pan, zero to fit."
+                >
+                  <div class="image-stage">
+                    <canvas
+                      id="timeline-etatmajor-image"
+                      aria-hidden="true"
+                    ></canvas
+                    ><canvas
+                      id="timeline-etatmajor-labels"
+                      aria-hidden="true"
+                    ></canvas>
+                  </div>
+                  <p class="image-status" role="status"></p>
+                </div>
+              </article>
+              <article class="image-panel" id="timeline-scan50-panel">
+                <div class="panel-heading">
+                  <div>
+                    <h3>SCAN50</h3>
+                    <p class="period-caption">20th century</p>
+                  </div>
+                </div>
+                <div
+                  class="viewport"
+                  tabindex="0"
+                  role="group"
+                  aria-label="SCAN50 mosaic. Use plus or minus to zoom, arrow keys to pan, zero to fit."
+                >
+                  <div class="image-stage">
+                    <canvas
+                      id="timeline-scan50-image"
+                      aria-hidden="true"
+                    ></canvas
+                    ><canvas
+                      id="timeline-scan50-labels"
+                      aria-hidden="true"
+                    ></canvas>
+                  </div>
+                  <p class="image-status" role="status"></p>
+                </div>
+              </article>
+              <article class="image-panel" id="timeline-modern-panel">
+                <div class="panel-heading">
+                  <div>
+                    <h3>Modern</h3>
+                    <p class="period-caption">Plan IGN 2019</p>
+                  </div>
+                </div>
+                <div
+                  class="viewport"
+                  tabindex="0"
+                  role="group"
+                  aria-label="Modern mosaic. Use plus or minus to zoom, arrow keys to pan, zero to fit."
+                >
+                  <div class="image-stage">
+                    <canvas
+                      id="timeline-modern-image"
+                      aria-hidden="true"
+                    ></canvas
+                    ><canvas
+                      id="timeline-modern-labels"
+                      aria-hidden="true"
+                    ></canvas>
+                  </div>
+                  <p class="image-status" role="status"></p>
+                </div>
+              </article>
+            </div>
+            <section
+              class="timeline-prediction-section"
+              aria-labelledby="timeline-predictions-title"
+            >
+              <h3 id="timeline-predictions-title">Segmentation predictions</h3>
+              <div class="timeline-prediction-row scroll-row">
+                <article
+                  class="image-panel"
+                  id="timeline-prediction-cassini-panel"
+                >
+                  <div class="panel-heading">
+                    <h3>Cassini</h3>
+                    <label
+                      >Baseline
+                      <select
+                        id="timeline-baseline-cassini"
+                        aria-label="Cassini prediction baseline"
+                      ></select
+                    ></label>
+                  </div>
+                  <div
+                    class="viewport"
+                    tabindex="0"
+                    role="group"
+                    aria-label="Cassini model prediction"
+                  >
+                    <div class="image-stage">
+                      <canvas
+                        id="timeline-prediction-cassini-image"
+                        aria-hidden="true"
+                      ></canvas>
+                    </div>
+                    <p class="image-status" role="status"></p>
+                  </div>
+                </article>
+                <article
+                  class="image-panel"
+                  id="timeline-prediction-etatmajor-panel"
+                >
+                  <div class="panel-heading">
+                    <h3>État-Major</h3>
+                    <label
+                      >Baseline
+                      <select
+                        id="timeline-baseline-etatmajor"
+                        aria-label="État-Major prediction baseline"
+                      ></select
+                    ></label>
+                  </div>
+                  <div
+                    class="viewport"
+                    tabindex="0"
+                    role="group"
+                    aria-label="État-Major model prediction"
+                  >
+                    <div class="image-stage">
+                      <canvas
+                        id="timeline-prediction-etatmajor-image"
+                        aria-hidden="true"
+                      ></canvas>
+                    </div>
+                    <p class="image-status" role="status"></p>
+                  </div>
+                </article>
+                <article
+                  class="image-panel"
+                  id="timeline-prediction-scan50-panel"
+                >
+                  <div class="panel-heading">
+                    <h3>SCAN50</h3>
+                    <label
+                      >Baseline
+                      <select
+                        id="timeline-baseline-scan50"
+                        aria-label="SCAN50 prediction baseline"
+                      ></select
+                    ></label>
+                  </div>
+                  <div
+                    class="viewport"
+                    tabindex="0"
+                    role="group"
+                    aria-label="SCAN50 model prediction"
+                  >
+                    <div class="image-stage">
+                      <canvas
+                        id="timeline-prediction-scan50-image"
+                        aria-hidden="true"
+                      ></canvas>
+                    </div>
+                    <p class="image-status" role="status"></p>
+                  </div>
+                </article>
+                <article
+                  class="image-panel"
+                  id="timeline-prediction-modern-panel"
+                >
+                  <div class="panel-heading"><h3>Modern</h3></div>
+                  <div
+                    class="viewport"
+                    tabindex="0"
+                    role="group"
+                    aria-label="SCAN50 modern reference labels"
+                  >
+                    <div class="image-stage">
+                      <canvas
+                        id="timeline-prediction-modern-image"
+                        aria-hidden="true"
+                      ></canvas
+                      ><canvas
+                        id="timeline-prediction-modern-labels"
+                        aria-hidden="true"
+                      ></canvas>
+                    </div>
+                    <p class="image-status" role="status"></p>
+                  </div>
+                </article>
+              </div>
+            </section>
           </section>
         </section>
       </section>
-    </section>
-  </main>
-  <footer><span>Segmenting France Across Four Centuries · Marta López-Rauhut, Hongyu Zhou, Loic Landrieu &amp; Mathieu Aubry</span><a href="https://marta-lopez-rauhut.github.io/segmenting-france/">Read the project &amp; cite the dataset</a></footer>
-  <noscript>This explorer needs JavaScript. You can browse the original files on <a href="https://huggingface.co/datasets/martalorau/FRAx4/tree/main/FRAx4">Hugging Face</a>.</noscript>
-</body>
+    </main>
+    <footer>
+      <span
+        >Segmenting France Across Four Centuries · Marta López-Rauhut, Hongyu
+        Zhou, Loic Landrieu &amp; Mathieu Aubry</span
+      ><a href="https://marta-lopez-rauhut.github.io/segmenting-france/"
+        >Read the project &amp; cite the dataset</a
+      >
+    </footer>
+    <noscript
+      >This explorer needs JavaScript. You can browse the original files on
+      <a href="https://huggingface.co/datasets/martalorau/FRAx4/tree/main/FRAx4"
+        >Hugging Face</a
+      >.</noscript
+    >
+  </body>
 </html>
