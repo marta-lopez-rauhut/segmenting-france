@@ -162,11 +162,50 @@ export class MosaicViewer {
     if (this.boundPanels.has(panel)) return;
     this.boundPanels.add(panel);
     const viewport = panel.viewport;
-    let drag = null;
+    let drag = null,
+      pinch = null;
+    // Native scrolling is limited to horizontal row swipes, so pinch zoom is
+    // handled from raw pointer events.
+    const pointers = new Map();
+    const clampSpan = (span) =>
+      Math.max(
+        this.limits?.min ?? 0,
+        Math.min(this.limits?.max ?? Infinity, span)
+      );
     viewport.addEventListener('pointerdown', (event) => {
       if (event.button !== 0 || !this.camera) return;
-      const scroller =
-        event.pointerType === 'mouse' ? null : viewport.closest('.scroll-row');
+      const touch =
+        event.pointerType === 'touch' || event.pointerType === 'pen';
+      if (touch)
+        pointers.set(event.pointerId, {
+          x: event.clientX,
+          y: event.clientY
+        });
+      viewport.setPointerCapture(event.pointerId);
+      if (touch && pointers.size === 2) {
+        const [a, b] = [...pointers.values()];
+        const rect = viewport.getBoundingClientRect(),
+          width = Math.max(1, rect.width),
+          height = Math.max(1, rect.height),
+          midX = (a.x + b.x) / 2 - rect.left,
+          midY = (a.y + b.y) / 2 - rect.top,
+          bounds = viewBounds(this.camera, width, height);
+        pinch = {
+          ids: [...pointers.keys()],
+          distance: Math.hypot(a.x - b.x, a.y - b.y),
+          span: this.camera.span,
+          worldX: bounds.west + (midX / width) * (bounds.east - bounds.west),
+          worldY:
+            bounds.north - (midY / height) * (bounds.north - bounds.south),
+          width,
+          height
+        };
+        drag = null;
+        viewport.classList.remove('dragging');
+        return;
+      }
+      if (touch && pointers.size > 1) return;
+      const scroller = touch ? viewport.closest('.scroll-row') : null;
       drag = {
         x: event.clientX,
         y: event.clientY,
@@ -178,10 +217,32 @@ export class MosaicViewer {
           scroller.scrollWidth > scroller.clientWidth + 1 &&
           getComputedStyle(viewport).touchAction.includes('pan-x')
       };
-      viewport.setPointerCapture(event.pointerId);
       viewport.classList.add('dragging');
     });
     viewport.addEventListener('pointermove', (event) => {
+      if (pointers.has(event.pointerId))
+        pointers.set(event.pointerId, {
+          x: event.clientX,
+          y: event.clientY
+        });
+      if (pinch) {
+        const [a, b] = pinch.ids.map((id) => pointers.get(id));
+        if (!a || !b) return;
+        const distance = Math.hypot(a.x - b.x, a.y - b.y);
+        if (!distance) return;
+        const rect = viewport.getBoundingClientRect(),
+          midX = (a.x + b.x) / 2 - rect.left,
+          midY = (a.y + b.y) / 2 - rect.top,
+          span = clampSpan(pinch.span * (pinch.distance / distance)),
+          scale = Math.max(pinch.width, pinch.height) / span,
+          w = pinch.width / scale,
+          h = pinch.height / scale;
+        this.camera.span = span;
+        this.camera.x = pinch.worldX - w * (midX / pinch.width - 0.5);
+        this.camera.y = pinch.worldY + h * (midY / pinch.height - 0.5);
+        this.update();
+        return;
+      }
       if (!drag) return;
       if (drag.scrolls && !drag.axis) {
         const totalX = event.clientX - drag.startX,
@@ -198,7 +259,10 @@ export class MosaicViewer {
       drag.x = event.clientX;
       drag.y = event.clientY;
     });
-    const end = () => {
+    const end = (event) => {
+      pointers.delete(event.pointerId);
+      if (pointers.size < 2) pinch = null;
+      if (pointers.size) return;
       drag = null;
       viewport.classList.remove('dragging');
     };
