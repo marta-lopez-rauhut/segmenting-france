@@ -1,6 +1,6 @@
 import { MosaicViewer } from './mosaic.js';
 import { TarSource } from './archive.js';
-import { COLLECTIONS, CLASSES, sheetName, hasHistoricalLabels, hasAnnotatedSheet, tileCorners, parseTileCSV } from './core.js';
+import { COLLECTIONS, CLASSES, sheetName, hasHistoricalLabels, hasAnnotatedSheet, tileCorners, parseTileCSV, imagePath } from './core.js';
 import { viewBounds } from './view-geometry.js';
 
 const $ = id => document.getElementById(id);
@@ -323,7 +323,7 @@ function setupPanels() {
     return panel;
   });
   const modernElement = $('timeline-prediction-modern-panel');
-  timelineModernPanel = { period:'modern', collection:'SCAN50', viewport:modernElement.querySelector('.viewport'), canvas:$('timeline-prediction-modern-image'), labels:$('timeline-prediction-modern-labels'), status:modernElement.querySelector('.image-status'), archive, sourceKey:'timeline-modern-reference' };
+  timelineModernPanel = { period:'modern', prediction:true, collection:'SCAN50', viewport:modernElement.querySelector('.viewport'), canvas:$('timeline-prediction-modern-image'), labels:$('timeline-prediction-modern-labels'), status:modernElement.querySelector('.image-status'), archive, sourceKey:'timeline-modern-reference', pathFor:tile=>imagePath(tile.tile,'SCAN50','modern',true) };
   predictionViewer = new MosaicViewer({ archive, panels:predictionPanels, onViewChange:camera=>viewer?.setCamera(camera) });
   timelinePredictionViewer = new MosaicViewer({ archive, panels:[...timelinePredictionPanels, timelineModernPanel], onViewChange:camera=>viewer?.setCamera(camera) });
   timelinePredictionViewer.setLabels(state.labels);
