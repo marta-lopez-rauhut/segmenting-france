@@ -1,9 +1,10 @@
 /* Modern CSS Variables for consistent theming */
 :root {
-  --primary-color: #2563eb;
-  --primary-hover: #1d4ed8;
+  --primary-color: #176b62;
+  --primary-hover: #0f544c;
   --secondary-color: #64748b;
-  --accent-color: #0ea5e9;
+  --accent-color: #2a8a7f;
+  --section-underline: linear-gradient(90deg, var(--primary-color), #5eead4);
   --text-primary: #1e293b;
   --text-secondary: #64748b;
   --text-light: #94a3b8;
@@ -15,8 +16,8 @@
   --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
   --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
   --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
-  --gradient-primary: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  --gradient-accent: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+  --gradient-primary: linear-gradient(135deg, #2a8a7f 0%, #176b62 100%);
+  --gradient-accent: linear-gradient(135deg, #2a8a7f 0%, #176b62 100%);
   --gradient-subtle: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
   --border-radius: 12px;
   --border-radius-lg: 16px;
@@ -38,6 +39,15 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+
+a {
+  color: var(--primary-color);
+  transition: color 0.2s ease;
+}
+
+a:hover {
+  color: var(--primary-hover);
+}
 
 /* Modern Button Styles */
 .button {
@@ -65,6 +75,17 @@ body {
 .button.is-dark:active {
   transform: translateY(0);
   box-shadow: var(--shadow-md);
+}
+
+.button.is-link {
+  background-color: var(--primary-color) !important;
+  border-color: var(--primary-color) !important;
+}
+
+.button.is-link:hover,
+.button.is-link:focus-visible {
+  background-color: var(--primary-hover) !important;
+  border-color: var(--primary-hover) !important;
 }
 
 .footer .icon-link {
@@ -193,7 +214,7 @@ body {
     height: 2px;
     bottom: -2px;
     left: 0;
-    background: var(--gradient-accent);
+    background: var(--section-underline);
     transition: var(--transition);
 }
 
@@ -207,7 +228,15 @@ body {
 
 .author-block {
   display: inline-block;
-  margin-right: 0.5rem;
+  margin: 0 .4rem;
+}
+
+.author-block sup {
+  color: var(--primary-hover);
+}
+
+.affiliations {
+  font-size: 1rem;
 }
 
 .publication-banner img {
@@ -331,7 +360,7 @@ body {
   transform: translateX(-50%);
   width: 60px;
   height: 3px;
-  background: var(--gradient-accent);
+  background: var(--section-underline);
   border-radius: 2px;
 }
 
@@ -737,8 +766,56 @@ a:focus {
 }
 
 
+/* Sticky section navigation (matches hardware-replacement) */
+.section-nav {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: #fff;
+  border-bottom: 1px solid var(--border-color);
+  box-shadow: 0 2px 8px rgb(15 23 42 / 0.06);
+}
+
+.section-nav ul {
+  display: flex;
+  justify-content: safe center;
+  gap: .25rem;
+  list-style: none;
+  margin: 0;
+  padding: .5rem 1rem;
+  overflow-x: auto;
+  white-space: nowrap;
+}
+
+.section-nav a {
+  position: relative;
+  display: block;
+  padding: .5rem .65rem;
+  color: #475569;
+  font-size: .9rem;
+  font-weight: 600;
+}
+
+.section-nav a:is(:hover, :focus-visible, [aria-current="location"]) {
+  color: var(--primary-hover);
+}
+
+.section-nav a:is(:hover, :focus-visible, [aria-current="location"])::after {
+  content: "";
+  position: absolute;
+  inset-inline: .65rem;
+  bottom: .125rem;
+  height: 3px;
+  background: var(--section-underline);
+}
+
+.section-nav a[aria-current="location"] { font-weight: 700; }
+
+html { scroll-padding-top: var(--section-nav-height, 4.5rem); }
+
 /* Print styles */
 @media print {
+  .section-nav,
   .more-works-container {
     display: none;
   }
