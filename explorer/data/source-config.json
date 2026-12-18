@@ -1,0 +1,89 @@
+{
+  "dataset": "martalorau/FRAx4",
+  "revision": "main",
+  "baseUrl": "https://huggingface.co/datasets/martalorau/FRAx4/resolve/main/FRAx4",
+  "crs": "EPSG:2154",
+  "crsName": "RGF93 v1 / Lambert-93",
+  "proj4": "+proj=lcc +lat_0=46.5 +lon_0=3 +lat_1=49 +lat_2=44 +x_0=700000 +y_0=6600000 +ellps=GRS80 +towgs84=0,0,0,0,0,0,0 +units=m +no_defs",
+  "rasterExtension": "jpeg",
+  "labelExtension": "png",
+  "collections": [
+    "Cassini",
+    "Etat-Major",
+    "SCAN50"
+  ],
+  "historicalLabelCollections": [
+    "Cassini",
+    "Etat-Major"
+  ],
+  "historicalLabelSheets": [
+    "Dunkerque",
+    "SaintMalo",
+    "SaintMalo2",
+    "LaonNoyon",
+    "Cambrai",
+    "Clermont",
+    "LePuy",
+    "SaintOmer"
+  ],
+  "classes": [
+    {
+      "id": 0,
+      "key": "background",
+      "name": "Background",
+      "color": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "id": 1,
+      "key": "forest",
+      "name": "Forest",
+      "color": [
+        155,
+        235,
+        81
+      ]
+    },
+    {
+      "id": 2,
+      "key": "building",
+      "name": "Buildings",
+      "color": [
+        235,
+        0,
+        41
+      ]
+    },
+    {
+      "id": 3,
+      "key": "hydro",
+      "name": "Hydrography",
+      "color": [
+        45,
+        196,
+        235
+      ]
+    },
+    {
+      "id": 4,
+      "key": "road",
+      "name": "Roads",
+      "color": [
+        235,
+        135,
+        80
+      ]
+    }
+  ],
+  "provenance": {
+    "coordinates": "Copied from local FRAx4 release tile_extents.csv; 10,952 rows; first row exactly matches the coordinates supplied by the dataset author.",
+    "configuration": "Verified against local FRAx4 release settings.json and dataset/data/FRAx4.qgz; label encoding verified in dataset/src/MapPrinter.py.",
+    "tileIndexSha256": "9eeb5be42ea544f0d2c0d7b375aa4dce370d4cc5963f84401bb437826b9da087",
+    "verifiedLocalRasterTileCountPerCollection": 10952,
+    "verifiedLocalHistoricalLabelTileCountPerCollection": 470,
+    "remoteVerification": "Hugging Face individual files could not be fetched from the development environment; URLs use the author-provided path convention with /resolve/ instead of /blob/."
+  }
+}
