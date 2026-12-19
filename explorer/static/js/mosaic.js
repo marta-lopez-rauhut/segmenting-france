@@ -13,7 +13,7 @@ export class MosaicViewer {
     this.collection = 'Cassini';
     this.labels = false;
     this.enabled = new Set([1, 2, 3, 4]);
-    this.opacity = 0.75;
+    this.opacity = 0.55;
     this.camera = null;
     this.visible = [];
     this.paintPending = false;

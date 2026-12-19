@@ -43,7 +43,7 @@ const collectionPromises = {},
   timelinePanelMap = {};
 function syncOpacity() {
   const raw = Number($('opacity').value),
-    value = Number.isFinite(raw) ? raw : 75;
+    value = Number.isFinite(raw) ? raw : 55;
   $('opacity-value').textContent = `${value}%`;
   viewer?.setOpacity(value / 100);
 }
